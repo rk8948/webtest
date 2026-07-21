@@ -1,0 +1,892 @@
+/* ============================================================
+   Brush Crop Image Tool — style.css
+   Classes  : bc-brush-crop-*
+   Approach : Mobile-first (base = mobile, @media min-width = desktop)
+   Brand    : #42B5A4 (teal) — protected across every UI state
+   ============================================================ */
+
+
+/* ══════════════════════════════════════════
+   0. BASE / RESET / BRAND TOKENS
+   ══════════════════════════════════════════ */
+
+/* Guarantees any element with the native `hidden` attribute stays
+   hidden even when another rule here also sets `display` on it
+   (e.g. .bc-brush-crop-toolbar__row sets display:flex) — otherwise
+   author CSS at equal specificity beats the browser's own
+   [hidden]{display:none} default, and JS toggling .hidden appears
+   to do nothing. This was the root cause of the Shape panel not
+   closing. */
+[hidden] {
+  display: none !important;
+}
+
+.bc-brush-crop-wrap,
+.bc-brush-crop-wrap * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bc-brush-crop-wrap {
+  /* ── Brand color — single source of truth, never hardcoded elsewhere ── */
+  --bc-brand: #42B5A4;
+  --bc-brand-dark: #2E8577;
+  --bc-brand-soft: #E8F8F6;
+
+  --bc-ink: #1a1a22;
+  --bc-ink-soft: #55555f;
+  --bc-line: #e4e4ee;
+  --bc-line-strong: #c4c4d4;
+  --bc-bg: #f5f5fa;
+  --bc-error: #c0392b;
+
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 56px;
+  touch-action: manipulation;
+  overscroll-behavior-y: contain;
+}
+
+
+/* ══════════════════════════════════════════
+   1. HEADER
+   ══════════════════════════════════════════ */
+.bc-brush-crop-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.bc-brush-crop-header__title {
+  font-weight: 800;
+  font-size: clamp(1.5rem, 6vw, 2.2rem);
+  letter-spacing: -0.8px;
+  color: var(--bc-ink);
+  margin: 0 0 8px;
+}
+
+.bc-brush-crop-header__title strong {
+  font-weight: 900;
+  color: var(--bc-brand);
+}
+
+.bc-brush-crop-header__subtitle {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--bc-ink-soft);
+  line-height: 1.6;
+  margin: 0;
+}
+
+
+/* ══════════════════════════════════════════
+   2. STEPPER
+   ══════════════════════════════════════════ */
+.bc-brush-crop-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+
+.bc-brush-crop-stepper__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.bc-brush-crop-stepper__dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #9999a2;
+  background: #fff;
+  border: 1.5px solid var(--bc-line);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.bc-brush-crop-stepper__step.is-active .bc-brush-crop-stepper__dot {
+  background: var(--bc-brand);
+  border-color: var(--bc-brand);
+  color: #fff;
+}
+
+.bc-brush-crop-stepper__step.is-done .bc-brush-crop-stepper__dot {
+  background: var(--bc-brand-soft);
+  border-color: var(--bc-brand);
+  color: var(--bc-brand);
+}
+
+.bc-brush-crop-stepper__dot--export {
+  width: auto;
+  border-radius: 9999px;
+  padding: 0 16px;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.bc-brush-crop-stepper__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bc-ink-soft);
+}
+
+.bc-brush-crop-stepper__line {
+  width: 28px;
+  height: 2px;
+  background: var(--bc-line);
+  margin-top: -18px;
+}
+
+
+/* ══════════════════════════════════════════
+   3. PANELS
+   ══════════════════════════════════════════ */
+.bc-brush-crop-panel {
+  display: none;
+}
+
+.bc-brush-crop-panel.is-active {
+  display: block;
+  animation: bcFadeIn 0.28s ease both;
+}
+
+@keyframes bcFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ══════════════════════════════════════════
+   4. STEP 1 — UPLOAD SECTION (premium, minimal)
+   ══════════════════════════════════════════ */
+.bc-brush-crop-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 480px;
+  margin: 8px auto 0;
+  padding: 40px 24px;
+  border-radius: 24px;
+  cursor: pointer;
+}
+
+.bc-brush-crop-dropzone__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  border: 1.5px dashed transparent;
+  box-shadow: 0 0 0 0 rgba(66, 181, 164, 0);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  pointer-events: none;
+}
+
+.bc-brush-crop-dropzone.is-dragover .bc-brush-crop-dropzone__ring {
+  border-color: rgba(66, 181, 164, 0.45);
+  box-shadow: 0 0 0 8px rgba(66, 181, 164, 0.08);
+}
+
+.bc-brush-crop-dropzone__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 32px;
+  border-radius: 9999px;
+  background: var(--bc-brand);
+  border: 1.5px solid var(--bc-brand);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.1px;
+  box-shadow: 0 2px 10px rgba(66,181,164,0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.bc-brush-crop-dropzone__icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.bc-brush-crop-dropzone:hover .bc-brush-crop-dropzone__button {
+  transform: translateY(-2px);
+  background: var(--bc-brand-dark);
+  border-color: var(--bc-brand-dark);
+  box-shadow: 0 14px 32px rgba(66,181,164,0.28);
+}
+
+.bc-brush-crop-dropzone:active .bc-brush-crop-dropzone__button {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 6px 16px rgba(66,181,164,0.24);
+}
+
+.bc-brush-crop-dropzone:focus-visible {
+  outline: none;
+}
+
+.bc-brush-crop-dropzone:focus-visible .bc-brush-crop-dropzone__button {
+  box-shadow: 0 0 0 4px var(--bc-brand-soft), 0 8px 24px rgba(66,181,164,0.28);
+}
+
+.bc-brush-crop-dropzone.is-dragover .bc-brush-crop-dropzone__button {
+  transform: translateY(-2px);
+  background: var(--bc-brand-dark);
+  border-color: var(--bc-brand-dark);
+  box-shadow: 0 14px 32px rgba(66,181,164,0.32);
+}
+
+.bc-brush-crop-dropzone__divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 300px;
+  margin-top: 28px;
+  color: #a3a3ae;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.bc-brush-crop-dropzone__divider::before,
+.bc-brush-crop-dropzone__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--bc-line-strong));
+}
+
+.bc-brush-crop-dropzone__divider::after {
+  background: linear-gradient(to left, transparent, var(--bc-line-strong));
+}
+
+.bc-brush-crop-dropzone__trust {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 22px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bc-ink-soft);
+}
+
+.bc-brush-crop-dropzone__trust svg {
+  width: 15px;
+  height: 15px;
+  color: var(--bc-brand);
+  flex-shrink: 0;
+}
+
+
+/* ══════════════════════════════════════════
+   5. STEP 2 — STAGE (image canvas + draw canvas overlay)
+   ══════════════════════════════════════════ */
+.bc-brush-crop-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 460px;
+  margin: 0 auto 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    linear-gradient(45deg, #e9e9ef 25%, transparent 25%) -10px 0/ 20px 20px,
+    linear-gradient(-45deg, #e9e9ef 25%, transparent 25%) -10px 0/ 20px 20px,
+    linear-gradient(45deg, transparent 75%, #e9e9ef 75%) -10px 0/ 20px 20px,
+    linear-gradient(-45deg, transparent 75%, #e9e9ef 75%) -10px 0/ 20px 20px,
+    #fafafd;
+  touch-action: none;
+}
+
+.bc-brush-crop-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Drawing overlay sits above the image canvas, same box, transparent */
+.bc-brush-crop-draw-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.bc-brush-crop-stage__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(250, 250, 253, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 3;
+}
+
+.bc-brush-crop-stage__loading.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bc-brush-crop-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--bc-line);
+  border-top-color: var(--bc-brand);
+  animation: bcSpin 0.7s linear infinite;
+}
+
+@keyframes bcSpin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* ══════════════════════════════════════════
+   6. BRUSH TOOLBAR
+   ══════════════════════════════════════════ */
+.bc-brush-crop-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.bc-brush-crop-toolbar__row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bc-brush-crop-toolbar__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bc-ink);
+}
+
+.bc-brush-crop-toolbar__val {
+  font-weight: 700;
+  color: var(--bc-brand);
+  margin-left: 4px;
+}
+
+/* ── Mode buttons: Freehand / Smart Snap / Eraser ── */
+.bc-brush-crop-toolbar__row--modes {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.bc-brush-crop-modebtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--bc-line);
+  background: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--bc-ink-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.bc-brush-crop-modebtn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.bc-brush-crop-modebtn.is-active {
+  border-color: var(--bc-brand);
+  color: var(--bc-brand);
+  background: var(--bc-brand-soft);
+  box-shadow: 0 2px 8px rgba(66, 181, 164, 0.18);
+}
+
+.bc-brush-crop-modebtn:active {
+  transform: scale(0.98);
+}
+
+.bc-brush-crop-slider {
+  width: 100%;
+  height: 40px;
+  accent-color: var(--bc-brand);
+  touch-action: manipulation;
+}
+
+/* ── History row: undo / redo / clear ── */
+.bc-brush-crop-toolbar__row--history {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.bc-brush-crop-iconbtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--bc-line);
+  background: #fff;
+  color: var(--bc-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+.bc-brush-crop-iconbtn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.bc-brush-crop-iconbtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.bc-brush-crop-iconbtn:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.bc-brush-crop-iconbtn--danger {
+  margin-left: auto;
+  color: var(--bc-error);
+  border-color: #f1d4d0;
+}
+
+/* ── Background row (reused pattern) ── */
+.bc-brush-crop-toolbar__row--bg {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bc-brush-crop-bgmode {
+  display: flex;
+  gap: 8px;
+  position: relative;
+}
+
+.bc-brush-crop-bgmode__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--bc-line);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bc-ink-soft);
+  cursor: pointer;
+}
+
+.bc-brush-crop-bgmode__btn.is-active {
+  border-color: var(--bc-brand);
+  color: var(--bc-brand);
+  background: var(--bc-brand-soft);
+}
+
+.bc-brush-crop-bgmode__swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--bc-line-strong);
+  background: var(--bc-brand);
+}
+
+.bc-brush-crop-bgmode__swatch--checker {
+  background:
+    linear-gradient(45deg, #ccc 25%, transparent 25%) 0 0/8px 8px,
+    linear-gradient(-45deg, #ccc 25%, transparent 25%) 0 0/8px 8px,
+    linear-gradient(45deg, transparent 75%, #ccc 75%) 0 0/8px 8px,
+    linear-gradient(-45deg, transparent 75%, #ccc 75%) 0 0/8px 8px,
+    #fff;
+}
+
+.bc-brush-crop-colorinput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+/* ══════════════════════════════════════════
+   7. STEP 3 — EXPORT PREVIEW
+   ══════════════════════════════════════════ */
+.bc-brush-crop-preview {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 24px;
+}
+
+.bc-brush-crop-preview__canvas {
+  width: 240px;
+  height: 240px;
+  max-width: 70vw;
+  max-height: 70vw;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  background:
+    linear-gradient(45deg, #e9e9ef 25%, transparent 25%) 0 0/16px 16px,
+    linear-gradient(-45deg, #e9e9ef 25%, transparent 25%) 0 0/16px 16px,
+    linear-gradient(45deg, transparent 75%, #e9e9ef 75%) 0 0/16px 16px,
+    linear-gradient(-45deg, transparent 75%, #e9e9ef 75%) 0 0/16px 16px,
+    #fafafd;
+}
+
+.bc-brush-crop-controls__row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bc-brush-crop-controls__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bc-ink);
+}
+
+.bc-brush-crop-select {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--bc-line);
+  background: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bc-ink);
+  width: 100%;
+}
+
+
+/* ══════════════════════════════════════════
+   7B. 4-BUTTON TOOLBAR — Brush / Shape / Eraser / Invert
+   Reuses .bc-brush-crop-modebtn; wraps to 2×2 on very narrow
+   screens instead of squeezing 4 items into one tight row.
+   ══════════════════════════════════════════ */
+.bc-brush-crop-toolbar__row--modes {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.bc-brush-crop-toolbar__row--modes .bc-brush-crop-modebtn {
+  flex: 1 1 auto;
+  min-width: 74px;
+}
+
+/* Invert is a flag, not a tool choice — give it its own pressed
+   color (amber) so it never reads as "currently selected tool"
+   the way Brush/Shape/Eraser's teal is-active state does. */
+.bc-brush-crop-modebtn--invert[aria-pressed="true"] {
+  border-color: #c9762f;
+  color: #c9762f;
+  background: #fdf1e7;
+}
+
+/* Shape dropdown panel — toggled via the [hidden] attribute in
+   JS (see the global [hidden] override in section 0). Elevated
+   card treatment so it reads as a distinct, professional overlay
+   rather than a plain inline block. */
+.bc-brush-crop-shapepanel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--bc-line);
+  box-shadow: 0 4px 18px rgba(20, 20, 30, 0.06);
+}
+
+
+/* ══════════════════════════════════════════
+   7C. SHAPE GRID
+   ══════════════════════════════════════════ */
+.bc-brush-crop-shapegrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.bc-brush-crop-shapebtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  border: 1.5px solid var(--bc-line);
+  background: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.bc-brush-crop-shapebtn svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--bc-ink-soft);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  transition: stroke 0.18s ease, fill 0.18s ease;
+}
+
+.bc-brush-crop-shapebtn span {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--bc-ink-soft);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.bc-brush-crop-shapebtn.is-active {
+  border-color: var(--bc-brand);
+  background: var(--bc-brand-soft);
+}
+
+.bc-brush-crop-shapebtn.is-active svg {
+  stroke: var(--bc-brand-dark);
+  fill: var(--bc-brand-soft);
+}
+
+.bc-brush-crop-shapebtn.is-active span {
+  color: var(--bc-brand-dark);
+}
+
+.bc-brush-crop-shapebtn:active {
+  transform: scale(0.96);
+}
+
+/* Remove + Add to Crop sit side by side, matching the weight of
+   the step actions elsewhere in the tool. */
+.bc-brush-crop-shapebtnrow {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.bc-brush-crop-shapebtnrow .bc-brush-crop-btn {
+  height: 44px;
+  font-size: 14px;
+}
+
+
+/* ══════════════════════════════════════════
+   8. ACTION BUTTONS
+   ══════════════════════════════════════════ */
+.bc-brush-crop-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.bc-brush-crop-btn {
+  flex: 1;
+  height: 48px;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bc-brush-crop-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bc-brush-crop-btn--primary {
+  background: var(--bc-brand);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(66,181,164,0.28);
+}
+
+.bc-brush-crop-btn--primary:active {
+  transform: scale(0.98);
+}
+
+.bc-brush-crop-btn--ghost {
+  background: #fff;
+  border-color: var(--bc-line);
+  color: var(--bc-ink);
+}
+
+.bc-brush-crop-btn--ghost:active {
+  background: var(--bc-bg);
+}
+
+
+/* ══════════════════════════════════════════
+   9. TOAST
+   ══════════════════════════════════════════ */
+.bc-brush-crop-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  background: #1a1a22;
+  color: #ffffff;
+  padding: 12px 22px;
+  border-radius: 9999px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 999;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  max-width: 90vw;
+  text-align: center;
+}
+
+.bc-brush-crop-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.bc-brush-crop-toast.is-error {
+  background: #c0392b;
+}
+
+
+/* ══════════════════════════════════════════
+   10. DESKTOP ENHANCEMENTS (≥768px)
+   ══════════════════════════════════════════ */
+@media (min-width: 768px) {
+  .bc-brush-crop-wrap {
+    padding: 40px 24px 72px;
+  }
+
+  .bc-brush-crop-header__subtitle {
+    font-size: 16px;
+  }
+
+  .bc-brush-crop-stepper {
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+
+  .bc-brush-crop-stepper__line {
+    width: 56px;
+  }
+
+  .bc-brush-crop-dropzone {
+    max-width: 520px;
+    padding: 56px 24px;
+  }
+
+  .bc-brush-crop-dropzone__button {
+    height: 60px;
+    padding: 0 36px;
+    font-size: 16.5px;
+  }
+
+  .bc-brush-crop-stage {
+    max-width: 500px;
+  }
+
+  .bc-brush-crop-modebtn:hover {
+    border-color: var(--bc-brand);
+    color: var(--bc-brand);
+  }
+
+  .bc-brush-crop-iconbtn:not(:disabled):hover {
+    border-color: var(--bc-brand);
+    color: var(--bc-brand);
+  }
+
+  .bc-brush-crop-bgmode__btn:hover {
+    border-color: var(--bc-brand);
+    color: var(--bc-brand);
+  }
+
+  .bc-brush-crop-shapegrid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .bc-brush-crop-shapebtn:not(.is-active):hover {
+    border-color: var(--bc-brand);
+  }
+
+  .bc-brush-crop-modebtn--invert:not([aria-pressed="true"]):hover {
+    border-color: #c9762f;
+    color: #c9762f;
+  }
+
+  .bc-brush-crop-btn--ghost:hover {
+    border-color: var(--bc-ink);
+  }
+
+  .bc-brush-crop-btn--primary:hover {
+    box-shadow: 0 4px 16px rgba(66,181,164,0.36);
+  }
+
+  .bc-brush-crop-actions {
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ══════════════════════════════════════════
+   11. ACCESSIBILITY
+   ══════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .bc-brush-crop-panel.is-active,
+  .bc-brush-crop-spinner {
+    animation: none;
+  }
+
+  .bc-brush-crop-dropzone__button {
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .bc-brush-crop-dropzone:hover .bc-brush-crop-dropzone__button,
+  .bc-brush-crop-dropzone:active .bc-brush-crop-dropzone__button,
+  .bc-brush-crop-dropzone.is-dragover .bc-brush-crop-dropzone__button {
+    transform: none;
+  }
+}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Brush Crop Image Tool | Freehand &amp; Shape Cropper</title>
+<meta name="description" content="Crop your image by drawing freehand or picking a preset shape — circle, star, heart, arrow and more. Invert to crop inside or outside. All on your device, nothing uploaded.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main class="bc-brush-crop-wrap">
+
+  <!-- ═══════════ HEADING ═══════════ -->
+  <header class="bc-brush-crop-header">
+    <h1 class="bc-brush-crop-header__title">Brush Crop <strong>Image</strong></h1>
+    <p class="bc-brush-crop-header__subtitle">Draw freehand or pick a shape, crop exactly that — private, on-device, no upload.</p>
+  </header>
+
+  <!-- ═══════════ STEPPER ═══════════ -->
+  <nav class="bc-brush-crop-stepper" aria-label="Progress">
+    <div class="bc-brush-crop-stepper__step is-active" data-step="1">
+      <span class="bc-brush-crop-stepper__dot">1</span>
+      <span class="bc-brush-crop-stepper__label">Select</span>
+    </div>
+    <div class="bc-brush-crop-stepper__line"></div>
+    <div class="bc-brush-crop-stepper__step" data-step="2">
+      <span class="bc-brush-crop-stepper__dot">2</span>
+      <span class="bc-brush-crop-stepper__label">Draw</span>
+    </div>
+    <div class="bc-brush-crop-stepper__line"></div>
+    <div class="bc-brush-crop-stepper__step" data-step="3">
+      <span class="bc-brush-crop-stepper__dot bc-brush-crop-stepper__dot--export">Export</span>
+    </div>
+  </nav>
+
+  <!-- ═══════════ STEP 1 — SELECT ═══════════ -->
+  <section class="bc-brush-crop-panel is-active" data-panel="1" aria-label="Select image">
+
+    <label for="bc-file-input" class="bc-brush-crop-dropzone" id="bc-dropzone" tabindex="0" role="button" aria-label="Select an image to crop">
+
+      <span class="bc-brush-crop-dropzone__ring" aria-hidden="true"></span>
+
+      <span class="bc-brush-crop-dropzone__button">
+        <svg class="bc-brush-crop-dropzone__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/>
+          <path d="M4 16.5 8.5 12 12 15.5l3-3L20 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Select image</span>
+      </span>
+
+      <div class="bc-brush-crop-dropzone__divider" aria-hidden="true"><span>Drag &amp; drop</span></div>
+
+      <p class="bc-brush-crop-dropzone__trust">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3 5 6v5c0 4.4 3 8.2 7 9 4-.8 7-4.6 7-9V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="m9.2 12 1.9 1.9 3.7-3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Nothing leaves your device
+      </p>
+
+      <input type="file" id="bc-file-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    </label>
+
+  </section>
+
+  <!-- ═══════════ STEP 2 — DRAW / CROP ═══════════ -->
+  <section class="bc-brush-crop-panel" data-panel="2" aria-label="Draw or place crop shape">
+
+    <div class="bc-brush-crop-stage" id="bc-stage">
+      <canvas id="bc-canvas" class="bc-brush-crop-canvas"></canvas>
+      <canvas id="bc-draw-canvas" class="bc-brush-crop-draw-canvas"></canvas>
+      <div class="bc-brush-crop-stage__loading" id="bc-stage-loading" aria-hidden="true">
+        <span class="bc-brush-crop-spinner"></span>
+      </div>
+    </div>
+
+    <!-- ── 4-BUTTON TOOLBAR: Brush / Shape / Eraser / Invert ── -->
+    <div class="bc-brush-crop-toolbar__row bc-brush-crop-toolbar__row--modes" role="group" aria-label="Crop tool">
+      <button type="button" class="bc-brush-crop-modebtn is-active" id="bc-btn-brush" data-tool="brush">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 18c3-1 3-9 6-9s2 7 5 7 3-6 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Brush
+      </button>
+      <button type="button" class="bc-brush-crop-modebtn" id="bc-btn-shape" data-tool="shape" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="16.5" r="4.3" stroke="currentColor" stroke-width="1.8"/></svg>
+        Shape
+      </button>
+      <button type="button" class="bc-brush-crop-modebtn" id="bc-btn-eraser" data-tool="eraser">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="12" width="14" height="7" rx="1.5" transform="rotate(-20 4 12)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Eraser
+      </button>
+      <button type="button" class="bc-brush-crop-modebtn bc-brush-crop-modebtn--invert" id="bc-btn-invert" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+        Invert
+      </button>
+    </div>
+
+    <!-- ── Brush size (shown for Brush + Eraser) ── -->
+    <div class="bc-brush-crop-toolbar__row" id="bc-brush-size-row">
+      <label class="bc-brush-crop-toolbar__label" for="bc-brush-size">Brush size <span class="bc-brush-crop-toolbar__val" id="bc-brush-size-val">28px</span></label>
+      <input type="range" id="bc-brush-size" class="bc-brush-crop-slider" min="6" max="120" value="28" step="1">
+    </div>
+
+    <!-- ── Shape dropdown panel (toggled by the Shape button) ── -->
+    <div class="bc-brush-crop-shapepanel" id="bc-shape-panel" hidden>
+
+      <div class="bc-brush-crop-shapegrid" id="bc-shape-grid">
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg><span>Circle</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="square"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17"/></svg><span>Square</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="triangle"><svg viewBox="0 0 24 24"><polygon points="12,3 21,20 3,20"/></svg><span>Triangle</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="ellipse"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.5" ry="7"/></svg><span>Ellipse</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="cross"><svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><span>Cross</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="rectangle"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19"/></svg><span>Rectangle</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="pentagon"><svg viewBox="0 0 24 24"><polygon points="12,2.5 21,9.5 17.5,20 6.5,20 3,9.5"/></svg><span>Pentagon</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="diamond"><svg viewBox="0 0 24 24"><polygon points="12,3 21,12 12,21 3,12"/></svg><span>Diamond</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="heptagon"><svg viewBox="0 0 24 24"><polygon points="12,2.5 18.5,5.5 21,12.3 16.8,18.5 7.2,18.5 3,12.3 5.5,5.5"/></svg><span>Heptagon</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="crescent"><svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 0 18c-8-2-8-16 0-18z"/></svg><span>Crescent</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="hexagon"><svg viewBox="0 0 24 24"><polygon points="7,3 17,3 21,12 17,21 7,21 3,12"/></svg><span>Hexagon</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="trapezium"><svg viewBox="0 0 24 24"><polygon points="7,4 17,4 21,20 3,20"/></svg><span>Trapezium</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="star"><svg viewBox="0 0 24 24"><polygon points="12,2 14.8,9 22,9.3 16.3,14 18.2,21 12,17.1 5.8,21 7.7,14 2,9.3 9.2,9"/></svg><span>Star</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="heart"><svg viewBox="0 0 24 24"><path d="M12 21S3 14.6 3 8.5C3 5.5 5.4 3 8.3 3c1.8 0 3.3.9 3.7 2.4C12.4 3.9 13.9 3 15.7 3 18.6 3 21 5.5 21 8.5 21 14.6 12 21 12 21z"/></svg><span>Heart</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="arrow"><svg viewBox="0 0 24 24"><polygon points="2,9 13,9 13,4 22,12 13,20 13,15 2,15"/></svg><span>Arrow</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="parallelogram"><svg viewBox="0 0 24 24"><polygon points="7,4 21,4 17,20 3,20"/></svg><span>Parallelogram</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="octagon"><svg viewBox="0 0 24 24"><polygon points="8,2.5 16,2.5 21.5,8 21.5,16 16,21.5 8,21.5 2.5,16 2.5,8"/></svg><span>Octagon</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="quatrefoil"><svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 1 3.2 6.4A4 4 0 1 1 15.6 15 4 4 0 1 1 8.8 15 4 4 0 1 1 8.8 8.4 4 4 0 0 1 12 2z"/></svg><span>Quatrefoil</span></button>
+        <button type="button" class="bc-brush-crop-shapebtn" data-shape="curvilinear-triangle"><svg viewBox="0 0 24 24"><path d="M12 3c4 1 8 5 9 10-3 5-15 5-18 0 1-5 5-9 9-10z"/></svg><span>Curvilinear</span></button>
+      </div>
+
+      <div class="bc-brush-crop-toolbar__row" id="bc-shape-controls" hidden>
+        <label class="bc-brush-crop-toolbar__label" for="bc-shape-size">Size <span class="bc-brush-crop-toolbar__val" id="bc-shape-size-val">55%</span></label>
+        <input type="range" id="bc-shape-size" class="bc-brush-crop-slider" min="10" max="100" value="55" step="1">
+
+        <label class="bc-brush-crop-toolbar__label" for="bc-shape-rotate">Rotation <span class="bc-brush-crop-toolbar__val" id="bc-shape-rotate-val">0°</span></label>
+        <input type="range" id="bc-shape-rotate" class="bc-brush-crop-slider" min="0" max="359" value="0" step="1">
+
+        <div class="bc-brush-crop-shapebtnrow">
+          <button type="button" class="bc-brush-crop-btn bc-brush-crop-btn--ghost" id="bc-shape-remove">Remove</button>
+          <button type="button" class="bc-brush-crop-btn bc-brush-crop-btn--primary" id="bc-shape-add">Add to Crop</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SHARED CONTROLS ── -->
+    <div class="bc-brush-crop-toolbar">
+
+      <div class="bc-brush-crop-toolbar__row bc-brush-crop-toolbar__row--history">
+        <button type="button" class="bc-brush-crop-iconbtn" id="bc-undo" aria-label="Undo" disabled>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12h-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="bc-brush-crop-iconbtn" id="bc-redo" aria-label="Redo" disabled>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0 0 12h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="bc-brush-crop-iconbtn bc-brush-crop-iconbtn--danger" id="bc-clear" aria-label="Clear all strokes">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="bc-brush-crop-toolbar__row bc-brush-crop-toolbar__row--bg">
+        <span class="bc-brush-crop-toolbar__label">Background</span>
+        <div class="bc-brush-crop-bgmode" role="group" aria-label="Background mode">
+          <button type="button" class="bc-brush-crop-bgmode__btn is-active" id="bc-bg-transparent" data-mode="transparent">
+            <span class="bc-brush-crop-bgmode__swatch bc-brush-crop-bgmode__swatch--checker"></span>
+            Transparent
+          </button>
+          <button type="button" class="bc-brush-crop-bgmode__btn" id="bc-bg-color" data-mode="color">
+            <span class="bc-brush-crop-bgmode__swatch" id="bc-bg-swatch"></span>
+            Color
+          </button>
+          <input type="color" id="bc-color-input" class="bc-brush-crop-colorinput" value="#42B5A4" aria-label="Pick background color">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bc-brush-crop-actions">
+      <button type="button" class="bc-brush-crop-btn bc-brush-crop-btn--ghost" id="bc-back-to-select">Back</button>
+      <button type="button" class="bc-brush-crop-btn bc-brush-crop-btn--primary" id="bc-go-to-export" disabled>Continue</button>
+    </div>
+
+  </section>
+
+  <!-- ═══════════ STEP 3 — EXPORT ═══════════ -->
+  <section class="bc-brush-crop-panel" data-panel="3" aria-label="Export image">
+
+    <div class="bc-brush-crop-preview">
+      <canvas id="bc-preview-canvas" class="bc-brush-crop-preview__canvas"></canvas>
+    </div>
+
+    <div class="bc-brush-crop-controls__row">
+      <label class="bc-brush-crop-controls__label" for="bc-size">Export size</label>
+      <select id="bc-size" class="bc-brush-crop-select">
+        <option value="512">512 px (longest side)</option>
+        <option value="1024" selected>1024 px (longest side)</option>
+        <option value="2048">2048 px (longest side)</option>
+        <option value="original">Original resolution</option>
+      </select>
+    </div>
+
+    <div class="bc-brush-crop-actions">
+      <button type="button" class="bc-brush-crop-btn bc-brush-crop-btn--ghost" id="bc-back-to-adjust">Back</button>
+      <button type="button" class="bc-brush-crop-btn bc-brush-crop-btn--primary" id="bc-download">Download PNG</button>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Toast -->
+<div class="bc-brush-crop-toast" id="bc-toast"></div>
+
+<!-- ═══════════ SCRIPTS — order matters ═══════════ -->
+<script src="js/canvas.js"></script>
+<script src="js/brush-engine.js"></script>
+<script src="js/shape-engine.js"></script>
+<script src="js/export.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
