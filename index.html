@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Development Lab</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --bg:#09090b;
+    --card:#18181b;
+    --border:#27272a;
+    --text:#fafafa;
+    --muted:#a1a1aa;
+    --accent:#3b82f6;
+}
+
+body{
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:50px 20px;
+}
+
+.container{
+    max-width:1300px;
+    margin:auto;
+}
+
+h1{
+    font-size:42px;
+    font-weight:800;
+}
+
+.subtitle{
+    margin-top:10px;
+    color:var(--muted);
+    font-size:16px;
+    margin-bottom:40px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+    transition:.25s;
+}
+
+.card:hover{
+    border-color:var(--accent);
+    transform:translateY(-6px);
+    box-shadow:0 18px 40px rgba(59,130,246,.18);
+}
+
+.number{
+    font-size:34px;
+    font-weight:800;
+}
+
+.title{
+    margin-top:14px;
+    font-size:18px;
+    font-weight:700;
+}
+
+.path{
+    margin-top:8px;
+    font-size:13px;
+    color:var(--muted);
+    word-break:break-all;
+}
+
+footer{
+    margin-top:60px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🧪 Development Lab</h1>
+
+<p class="subtitle">
+Quick access to all development and experimental pages.
+</p>
+
+<div class="grid">
+
+<a class="card" href="/test/1/">
+<div class="number">01</div>
+<div class="title">Test Page</div>
+<div class="path">/test/1/</div>
+</a>
+
+<a class="card" href="/test/2/">
+<div class="number">02</div>
+<div class="title">Test Page</div>
+<div class="path">/test/2/</div>
+</a>
+
+<a class="card" href="/test/3/">
+<div class="number">03</div>
+<div class="title">Test Page</div>
+<div class="path">/test/3/</div>
+</a>
+
+<a class="card" href="/test/4/">
+<div class="number">04</div>
+<div class="title">Test Page</div>
+<div class="path">/test/4/</div>
+</a>
+
+<a class="card" href="/test/5/">
+<div class="number">05</div>
+<div class="title">Test Page</div>
+<div class="path">/test/5/</div>
+</a>
+
+<a class="card" href="/test/6/">
+<div class="number">06</div>
+<div class="title">Test Page</div>
+<div class="path">/test/6/</div>
+</a>
+
+<a class="card" href="/test/7/">
+<div class="number">07</div>
+<div class="title">Test Page</div>
+<div class="path">/test/7/</div>
+</a>
+
+<a class="card" href="/test/8/">
+<div class="number">08</div>
+<div class="title">Test Page</div>
+<div class="path">/test/8/</div>
+</a>
+
+<a class="card" href="/test/9/">
+<div class="number">09</div>
+<div class="title">Test Page</div>
+<div class="path">/test/9/</div>
+</a>
+
+<a class="card" href="/test/10/">
+<div class="number">10</div>
+<div class="title">Test Page</div>
+<div class="path">/test/10/</div>
+</a>
+
+<a class="card" href="/test/11/">
+<div class="number">11</div>
+<div class="title">Test Page</div>
+<div class="path">/test/11/</div>
+</a>
+
+<a class="card" href="/test/12/">
+<div class="number">12</div>
+<div class="title">Test Page</div>
+<div class="path">/test/12/</div>
+</a>
+
+<a class="card" href="/test/13/">
+<div class="number">13</div>
+<div class="title">Test Page</div>
+<div class="path">/test/13/</div>
+</a>
+
+<a class="card" href="/test/14/">
+<div class="number">14</div>
+<div class="title">Test Page</div>
+<div class="path">/test/14/</div>
+</a>
+
+<a class="card" href="/test/15/">
+<div class="number">15</div>
+<div class="title">Test Page</div>
+<div class="path">/test/15/</div>
+</a>
+
+<a class="card" href="/test/16/">
+<div class="number">16</div>
+<div class="title">Test Page</div>
+<div class="path">/test/16/</div>
+</a>
+
+<a class="card" href="/test/17/">
+<div class="number">17</div>
+<div class="title">Test Page</div>
+<div class="path">/test/17/</div>
+</a>
+
+<a class="card" href="/test/18/">
+<div class="number">18</div>
+<div class="title">Test Page</div>
+<div class="path">/test/18/</div>
+</a>
+
+<a class="card" href="/test/19/">
+<div class="number">19</div>
+<div class="title">Test Page</div>
+<div class="path">/test/19/</div>
+</a>
+
+<a class="card" href="/test/20/">
+<div class="number">20</div>
+<div class="title">Test Page</div>
+<div class="path">/test/20/</div>
+</a>
+
+</div>
+
+<footer>
+Development Lab • Cloudflare Pages • GitHub
+</footer>
+
+</div>
+
+</body>
+</html>
